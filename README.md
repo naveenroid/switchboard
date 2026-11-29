@@ -2,7 +2,7 @@
 
 **A feature control room for self-hosted Flagsmith.** Big on/off switches for the people who run the product, and a live answer to "is anyone actually using this feature?"
 
-Built for **Toggle Wars: The Flagsmith Experimentation Hackathon**, Track 03 (Build on Open Source Flagsmith).
+Built for **Toggle Wars: The Flagsmith Experimentation Hackathon**, entered in Track 03 (Build on Open Source Flagsmith) and Track 02 (AI Agents and Feature Flags).
 
 **Demo video (2:41):** https://youtu.be/s24rNHT9_AE · **Repository:** https://github.com/naveenroid/switchboard · **Guide and test report:** [docs/Switchboard-Guide-and-Test-Report.pdf](docs/Switchboard-Guide-and-Test-Report.pdf)
 
@@ -14,6 +14,17 @@ Built for **Toggle Wars: The Flagsmith Experimentation Hackathon**, Track 03 (Bu
 | Integrations and plugins | Add any website: Switchboard reads its code, creates the flags in Flagsmith, and opens the pull request (or patch) that connects it, using a 2 KB runtime that works with any framework. |
 | Developer tools | Live per-minute usage straight from Flagsmith's analytics tables, a change history the free plan lacks, and environment-aware safety (confirm, Undo, read-only when change requests are on). |
 | Easy for others to reuse | MIT licence, one command to run, no fork of Flagsmith, works against any self-hosted Flagsmith you already have. |
+
+### Track 02 at a glance
+
+Switchboard is a tool that does a Flagsmith job for you: it connects an existing website to feature flags. It doesn't use an AI model. The code analysis is deterministic (pattern detectors with scoring, checked against the live site), so the same code always gives the same suggestions and nothing is made up.
+
+| What the judges look for | In Switchboard |
+|---|---|
+| Flagsmith CLI, API or MCP server | The Flagsmith REST API: the Admin API creates the project, environments, flags and tags, and the flags API feeds the website. |
+| Saves real time | On basrealestates.in it read 79 files in about a second and found 11 switchable parts. One click created the project, 2 environments and 5 flags, and one pull request wired 7 elements across 7 files. |
+| A human approves changes | A person picks which switches to create, a developer reviews and merges the pull request, and Production switches need a plain-words confirm. Environments that require change requests stay read-only. |
+| Clear output | Each suggestion shows the exact element and `file:line`, the pull request lists every switch and file, and every flip is recorded with who made it and when. |
 
 ![Switchboard dashboard](docs/screenshots/dashboard.jpg)
 
