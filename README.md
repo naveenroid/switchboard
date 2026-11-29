@@ -4,7 +4,7 @@
 
 Built for **Toggle Wars: The Flagsmith Experimentation Hackathon**, Track 03 (Build on Open Source Flagsmith).
 
-**Repository:** https://github.com/naveenroid/switchboard · **Guide and test report:** [docs/Switchboard-Guide-and-Test-Report.pdf](docs/Switchboard-Guide-and-Test-Report.pdf)
+**Demo video (2:41):** https://youtu.be/s24rNHT9_AE · **Repository:** https://github.com/naveenroid/switchboard · **Guide and test report:** [docs/Switchboard-Guide-and-Test-Report.pdf](docs/Switchboard-Guide-and-Test-Report.pdf)
 
 ### Track 03 at a glance
 
