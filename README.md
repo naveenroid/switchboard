@@ -4,6 +4,17 @@
 
 Built for **Toggle Wars: The Flagsmith Experimentation Hackathon**, Track 03 (Build on Open Source Flagsmith).
 
+**Repository:** https://github.com/naveenroid/switchboard · **Guide and test report:** [docs/Switchboard-Guide-and-Test-Report.pdf](docs/Switchboard-Guide-and-Test-Report.pdf)
+
+### Track 03 at a glance
+
+| What the judges look for | In Switchboard |
+|---|---|
+| Self-hosted Flagsmith | One `docker compose up` runs open-source Flagsmith 2.295 (API, task processor, Postgres) next to Switchboard. |
+| Integrations and plugins | Add any website: Switchboard reads its code, creates the flags in Flagsmith, and opens the pull request (or patch) that connects it, using a 2 KB runtime that works with any framework. |
+| Developer tools | Live per-minute usage straight from Flagsmith's analytics tables, a change history the free plan lacks, and environment-aware safety (confirm, Undo, read-only when change requests are on). |
+| Easy for others to reuse | MIT licence, one command to run, no fork of Flagsmith, works against any self-hosted Flagsmith you already have. |
+
 ![Switchboard dashboard](docs/screenshots/dashboard.jpg)
 
 ## The problem
@@ -31,7 +42,7 @@ Switchboard runs a real business site: [basrealestates.in](https://www.basreales
 | Show prices | Land prices on listings, or "Call for price" instead |
 | Nursery section | A plants section that's built but not launched, so Switchboard shows it as "Not used yet" |
 
-Adding the flags to the site took one small helper file and a few `useFlag()` calls. See [examples/nextjs](examples/nextjs). Every flag defaults to the site's current behavior, so nothing changes until someone flips a switch.
+Switchboard found these parts in the site's own code and connected them with one generated change (see [Add a website](#add-a-website)). Developers who prefer hooks can use the `useFlag()` helper in [examples/nextjs](examples/nextjs) instead. Every flag defaults to the site's current behavior, so nothing changes until someone flips a switch.
 
 ## What it does
 
@@ -74,7 +85,7 @@ The full walkthrough with screenshots of every step is in [docs/Switchboard-Guid
 Requirements: Docker with Compose v2 and about 4 GB of memory for Docker.
 
 ```bash
-git clone <this repo> switchboard && cd switchboard
+git clone https://github.com/naveenroid/switchboard && cd switchboard
 docker compose up -d
 ```
 
