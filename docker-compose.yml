@@ -1,0 +1,155 @@
+# Switchboard: a feature control room for self-hosted Flagsmith.
+#
+#   docker compose up -d
+#
+# Starts open-source Flagsmith (API + dashboard + task processor + Postgres),
+# seeds the features of a real website (Bas Real Estate), and runs Switchboard.
+# Point your website's Flagsmith SDK at http://localhost:8000/api/v1/ with the
+# Production key printed by `docker compose logs seed`.
+#
+#   Switchboard panel     http://localhost:3000
+#   Flagsmith dashboard   http://localhost:8000
+#
+# Demo login: admin@switchboard.local / bas-demo-2026 (see `docker compose logs seed`).
+# Change every default secret (copy .env.example to .env) before you expose this anywhere.
+
+name: switchboard
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-switchboard}@postgres:5432/flagsmith
+  # Keep flag analytics in Flagsmith's own Postgres (no InfluxDB needed).
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  # Flush SDK evaluation counts every 5 seconds instead of 60, so usage shows up quickly.
+  FEATURE_EVALUATION_CACHE_SECONDS: "5"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: "*"
+  FLAGSMITH_DOMAIN: localhost:8000
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-switchboard-secret}
+  WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET:-change-me-switchboard-warehouse}
+  TASK_RUN_METHOD: TASK_PROCESSOR
+
+volumes:
+  pgdata:
+  runtime:
+  panel-data:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-switchboard}
+      POSTGRES_DB: flagsmith
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d flagsmith -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 20s
+
+  migrate-db:
+    image: ${FLAGSMITH_IMAGE:-docker.flagsmith.com/flagsmith/flagsmith:2.295.2}
+    command: [migrate]
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: ${FLAGSMITH_IMAGE:-docker.flagsmith.com/flagsmith/flagsmith:2.295.2}
+    restart: unless-stopped
+    command: [serve]
+    environment:
+      <<: *flagsmith-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  flagsmith-task-processor:
+    image: ${FLAGSMITH_IMAGE:-docker.flagsmith.com/flagsmith/flagsmith:2.295.2}
+    restart: unless-stopped
+    command: [run-task-processor]
+    environment:
+      <<: *flagsmith-env
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # Creates a read-only database login that can see ONLY Flagsmith's flag-usage
+  # tables. Switchboard uses it for live usage; it cannot read users, keys or flags.
+  usage-reader:
+    build: ./services/usage-reader
+    restart: "no"
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-switchboard}
+      USAGE_READER_PASSWORD: ${USAGE_READER_PASSWORD:-switchboard-reader}
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # Creates the demo admin, project, environments and features (safe to re-run).
+  # Prints the login and the environment keys a website needs, and saves them for the traffic simulator.
+  seed:
+    build: ./services/seed
+    restart: "no"
+    environment:
+      FLAGSMITH_API_URL: http://flagsmith:8000
+      FLAGSMITH_PUBLIC_URL: ${FLAGSMITH_PUBLIC_URL:-http://localhost:8000}
+      SWITCHBOARD_ADMIN_EMAIL: ${SWITCHBOARD_ADMIN_EMAIL:-admin@switchboard.local}
+      SWITCHBOARD_ADMIN_PASSWORD: ${SWITCHBOARD_ADMIN_PASSWORD:-bas-demo-2026}
+      # Set to "false" to start with no demo project and add one with the Add website wizard.
+      SEED_DEMO_PROJECT: ${SEED_DEMO_PROJECT:-true}
+    volumes:
+      - runtime:/runtime
+    depends_on:
+      flagsmith:
+        condition: service_started
+
+  # Optional: simulated shoppers so the panel has live usage to show.
+  #   docker compose --profile demo run --rm traffic
+  traffic:
+    build: ./services/seed
+    profiles: [demo]
+    restart: "no"
+    command: ["node", "simulate-traffic.mjs"]
+    environment:
+      FLAGSMITH_API_URL: http://flagsmith:8000
+      TRAFFIC_ENV: ${TRAFFIC_ENV:-production}
+      TRAFFIC_RATE: ${TRAFFIC_RATE:-3}
+      # Optional: an environment key to send traffic to (e.g. a project made with Add website).
+      TRAFFIC_ENV_KEY: ${TRAFFIC_ENV_KEY:-}
+    volumes:
+      - runtime:/runtime:ro
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  panel:
+    build: ./panel
+    restart: unless-stopped
+    environment:
+      FLAGSMITH_API_URL: http://flagsmith:8000
+      FLAGSMITH_PUBLIC_URL: ${FLAGSMITH_PUBLIC_URL:-http://localhost:8000}
+      # Read-only login created by the usage-reader step. Remove it to fall back to
+      # Flagsmith's daily usage numbers (no database access at all).
+      USAGE_DATABASE_URL: postgresql://switchboard_reader:${USAGE_READER_PASSWORD:-switchboard-reader}@postgres:5432/flagsmith
+      # Shown on the sign-in page. Set it to an empty value for a real deployment.
+      SWITCHBOARD_LOGIN_HINT: "${SWITCHBOARD_LOGIN_HINT-Demo login: admin@switchboard.local / bas-demo-2026}"
+      # Optional: lets "Add website" open pull requests without pasting a token each time.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes:
+      - panel-data:/data # Switchboard's change history
+    ports:
+      - "3000:3000"
+    depends_on:
+      flagsmith:
+        condition: service_started
+      usage-reader:
+        condition: service_completed_successfully

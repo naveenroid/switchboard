@@ -1,0 +1,8 @@
+# Local development only: exposes Postgres on 127.0.0.1:5433 so `npm run dev`
+# in ./panel can read live usage. Not needed for normal use.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"

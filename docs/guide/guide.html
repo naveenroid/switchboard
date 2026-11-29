@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switchboard: user guide and test report</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --ink:#16171d; --soft:#3f414b; --muted:#6b6e7a; --line:#e2e1db; --canvas:#f6f6f3; --on:#17803d; --good:#e5f6e3; --accent:#3e63dd; --danger:#c8312b; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10.5pt/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 17pt; margin: 0 0 3mm; padding-top: 2mm; }
+  h3 { font-size: 12pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  code, pre { font: 9pt/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--canvas); padding: 0.3mm 1.2mm; border-radius: 1mm; }
+  pre { background: #15161c; color: #e6e6e6; padding: 3mm 4mm; border-radius: 2mm; white-space: pre-wrap; margin: 0 0 3mm; }
+  .muted { color: var(--muted); }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 4mm; font-size: 15pt; font-weight: 650; }
+  .cover h1 { font-size: 34pt; letter-spacing: -0.5pt; margin-top: 40mm; }
+  .cover .lede { font-size: 14pt; color: var(--soft); margin-top: 5mm; max-width: 150mm; }
+  .cover img { width: 100%; border: 0.3mm solid var(--line); border-radius: 2mm; margin-top: 10mm; }
+  .cover .meta { display: flex; flex-direction: column; gap: 1mm; color: var(--muted); font-size: 9.5pt; border-top: 0.3mm solid var(--line); padding-top: 3mm; }
+
+  .lead { font-size: 11.5pt; color: var(--soft); max-width: 165mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0; }
+  .card { border: 0.3mm solid var(--line); border-radius: 2mm; padding: 3.5mm 4mm; background: #fff; }
+  .card b { display: block; font-size: 11pt; margin-bottom: 1mm; }
+  .flow { display: grid; grid-template-columns: 1fr 8mm 1fr 8mm 1fr 8mm 1fr; align-items: center; margin: 5mm 0; }
+  .flow .box { border: 0.3mm solid var(--line); border-radius: 2mm; padding: 3mm; text-align: center; font-size: 9.5pt; background: var(--canvas); min-height: 26mm; display: flex; flex-direction: column; justify-content: center; }
+  .flow .box b { font-size: 10.5pt; }
+  .flow .arrow { text-align: center; color: var(--muted); font-size: 14pt; }
+
+  figure { margin: 0 0 5mm; page-break-inside: avoid; }
+  figure img { width: 100%; border: 0.3mm solid var(--line); border-radius: 1.5mm; display: block; }
+  figcaption { font-size: 9.5pt; color: var(--soft); margin-top: 1.5mm; }
+  .step { display: flex; gap: 3mm; align-items: baseline; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+  .num { flex: none; width: 7mm; height: 7mm; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 650; font-size: 9.5pt; display: inline-flex; align-items: center; justify-content: center; }
+  .step h3 { margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  figure.mid img { width: 82%; margin: 0 auto; }
+  figure.mid figcaption { width: 82%; margin: 1.5mm auto 0; }
+
+  tr { page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 2mm 0 4mm; }
+  th, td { border-bottom: 0.3mm solid var(--line); padding: 1.8mm 2mm; text-align: left; vertical-align: top; }
+  th { background: var(--canvas); font-weight: 650; }
+  .pass { color: var(--on); font-weight: 650; white-space: nowrap; }
+  .note { color: #8a5a00; font-weight: 650; white-space: nowrap; }
+  .callout { border-left: 1.2mm solid var(--accent); background: #f1f4fe; padding: 3mm 4mm; border-radius: 1mm; margin: 3mm 0; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#16171d"/><rect x="5" y="7.5" width="16" height="4" rx="2" fill="#17803d"/><circle cx="18.5" cy="9.5" r="2.6" fill="#fff"/><rect x="5" y="14.5" width="16" height="4" rx="2" fill="#5b5e6b"/><circle cx="7.5" cy="16.5" r="2.6" fill="#fff"/></svg>
+      Switchboard
+    </div>
+    <h1>User guide and test report</h1>
+    <p class="lede">A feature control room for self-hosted Flagsmith. Add any website from a ZIP or a GitHub link, let Switchboard find what can be switched on and off and open the pull request that connects it, then run those switches safely, with live usage and a full change history.</p>
+    <img src="../screenshots/test/08-dashboard-new-website.jpg" alt="Switchboard dashboard">
+  </div>
+  <div class="meta">
+    <span>Toggle Wars: The Flagsmith Experimentation Hackathon · Track 03, Build on Open Source Flagsmith</span>
+    <span>Tested 29 November 2026 · Flagsmith 2.295.2</span>
+  </div>
+</section>
+
+<section class="page">
+  <h2>1. What Switchboard is</h2>
+  <p class="lead">Flagsmith is an excellent feature-flag platform, but its dashboard is built for engineers. The people who decide <em>when</em> something on a website goes live (a business owner, a marketer, support) need something simpler. Switchboard is that front door. It is open source and runs next to any self-hosted Flagsmith.</p>
+
+  <div class="grid3">
+    <div class="card"><b>Add any website</b>Give it the website address and its code: upload a ZIP, or paste a GitHub repository URL. Switchboard reads the code and finds what can be switched: WhatsApp buttons, inquiry forms, newsletters, popups, prices, testimonials, maps, banners and more.</div>
+    <div class="card"><b>Safe switches</b>Every feature is a card with a plain-English name and a big ON/OFF switch. In Production every change asks first, explains who is affected, and can be undone.</div>
+    <div class="card"><b>Live usage and history</b>Each switch shows how often visitors see it right now, which features nobody uses, and who changed what, even on Flagsmith's free self-hosted plan.</div>
+  </div>
+
+  <h3>How the pieces fit together</h3>
+  <div class="flow">
+    <div class="box"><b>Website</b>basrealestates.in, or any site, with <code>data-flag</code> on the parts that can switch</div>
+    <div class="arrow">⇄</div>
+    <div class="box"><b>Switchboard runtime</b>2 KB script: reads flags, hides OFF parts with CSS, reports what visitors saw</div>
+    <div class="arrow">⇄</div>
+    <div class="box"><b>Self-hosted Flagsmith</b>Flags, environments, analytics in its own Postgres</div>
+    <div class="arrow">⇄</div>
+    <div class="box"><b>Switchboard panel</b>Signed in with your Flagsmith account; Add website, switches, usage, history</div>
+  </div>
+
+</section>
+
+<section class="page">
+  <h2>1. What Switchboard is (continued)</h2>
+  <h3>How Flagsmith is used</h3>
+  <table>
+    <tr><th style="width:32%">What</th><th>Flagsmith feature</th></tr>
+    <tr><td>Sign-in and permissions</td><td>Flagsmith login (<code>/api/v1/auth/login/</code>). Every call runs as the signed-in person, so Flagsmith's own permissions apply.</td></tr>
+    <tr><td>Creating a website's switches</td><td>Admin API: projects, Development and Production environments, tags and flags, each created with a plain-language description.</td></tr>
+    <tr><td>Turning a switch on or off</td><td><code>PATCH /environments/{key}/featurestates/{id}/</code>. Only the environment default changes; segment and per-user rules stay as they are.</td></tr>
+    <tr><td>What the website reads</td><td>Flagsmith identities endpoint with the environment key, every 5 seconds.</td></tr>
+    <tr><td>Live usage</td><td>Flag analytics (<code>/api/v2/analytics/flags/</code>) stored in Flagsmith's Postgres (<code>USE_POSTGRES_FOR_ANALYTICS</code>). Switchboard reads the raw usage table through a read-only login that can see two tables and nothing else.</td></tr>
+    <tr><td>Respecting review</td><td>Environments that require change requests or use feature versioning are read-only in Switchboard.</td></tr>
+  </table>
+
+  <h3>Getting started</h3>
+<pre>git clone &lt;switchboard repo&gt; &amp;&amp; cd switchboard
+docker compose up -d          # Flagsmith + Postgres + task processor + Switchboard
+open http://localhost:3000    # sign in: admin@switchboard.local / bas-demo-2026</pre>
+  <p class="muted">Start with an empty Flagsmith (as in this test) with <code>SEED_DEMO_PROJECT=false docker compose up -d</code>. Change every default password before exposing it anywhere.</p>
+</section>
+
+<section class="page">
+  <h2>2. Add a website</h2>
+  <p class="lead">This test adds the real website <b>basrealestates.in</b> (a land and property agency in Tirunelveli, built with Next.js) from its untouched source code.</p>
+
+  <div class="two">
+    <figure><img src="../screenshots/test/01-sign-in.jpg" alt=""><figcaption><b>Step 1.</b> Sign in with your Flagsmith account. Switchboard has no separate user list.</figcaption></figure>
+    <figure><img src="../screenshots/test/02-no-websites-yet.jpg" alt=""><figcaption><b>Step 2.</b> A fresh Switchboard has no websites yet. Click <b>Add your first website</b>.</figcaption></figure>
+  </div>
+  <figure class="mid"><img src="../screenshots/test/03-add-website-step1.jpg" alt=""><figcaption><b>Step 3.</b> Enter the website address and give its code, in either of two ways shown side by side: <b>upload a ZIP</b> (works for private code; here the 17.5 MB ZIP of the private basrealestates.in repo) <b>or paste a GitHub repository URL</b> (see section 2b). The code is only read, never run.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h2>2. Add a website (continued)</h2>
+  <figure class="mid"><img src="../screenshots/test/04-analysis-results.jpg" alt=""><figcaption><b>Step 4.</b> In under a second Switchboard read 79 source files, recognised a Next.js site, checked the live site, and found <b>11</b> things that can become switches. The 5 clear matches are pre-selected. Each shows exactly which element it will control.</figcaption></figure>
+  <figure class="mid"><img src="../screenshots/test/05-analysis-results-more.jpg" alt=""><figcaption><b>Step 5.</b> More results: the newsletter box in the footer, the visitor popup, and prices on three page types (confirmed on the live site). Admin pages and commented-out code are ignored.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h2>2b. Add a website from a GitHub link</h2>
+  <p class="lead">Instead of a ZIP, paste the repository's URL. Tested with a second, unrelated public website: the <b>cruip/tailwind-landing-page-template</b> Next.js site, live at simple.cruip.com.</p>
+  <div class="two">
+    <figure><img src="../screenshots/test/15-add-website-github-url.jpg" alt=""><figcaption><b>A.</b> The GitHub URL option is chosen (the ZIP side is cleared automatically). Links with <code>.git</code>, <code>git@github.com:</code> or a branch (<code>…/tree/main</code>) work too.</figcaption></figure>
+    <figure><img src="../screenshots/test/16-analysis-from-github.jpg" alt=""><figcaption><b>B.</b> Switchboard downloaded the repo, read 21 files “from github.com/cruip/tailwind-landing-page-template”, and found the testimonials section, confirmed on the live site.</figcaption></figure>
+  </div>
+  <div class="two">
+    <figure><img src="../screenshots/test/17-private-repo-message.jpg" alt=""><figcaption><b>C.</b> A private repo (like basrealestates.in's) can't be downloaded by link, and Switchboard says so plainly and points to the ZIP option.</figcaption></figure>
+    <figure><img src="../screenshots/test/18-github-site-connected.jpg" alt=""><figcaption><b>D.</b> Flagsmith's free self-hosted plan allows one project per organisation, so Switchboard created an organisation for this second website automatically, and generated its patch.</figcaption></figure>
+  </div>
+<pre>$ git clone https://github.com/cruip/tailwind-landing-page-template &amp;&amp; cd tailwind-landing-page-template
+$ git apply switchboard-simple.cruip.com.patch       # applied cleanly to the fresh clone
+components/large-testimonial.tsx:6   &lt;section data-flag="testimonials"&gt;
+app/layout.tsx:26                    &lt;script src="/switchboard-flags.js" data-switchboard-env="…" async&gt;</pre>
+</section>
+
+<section class="page">
+  <h2>3. Create the switches and connect the site</h2>
+  <figure class="mid"><img src="../screenshots/test/06b-connect-pull-request-or-patch.jpg" alt=""><figcaption><b>Step 6.</b> One click creates the <b>basrealestates.in</b> project in Flagsmith with Development and Production and 5 switches, all ON, so nothing changes yet. Switchboard lists the exact code change and connects the site either way: it <b>opens a pull request</b> on the website's GitHub repository (recommended, section 3b), or gives the same change as a <b>patch</b>.</figcaption></figure>
+
+  <h3>The change (identical in the pull request and the patch)</h3>
+<pre>$ git apply switchboard-basrealestates.in.patch     # patch route: applied cleanly to the original code
+
+src/components/layout/FloatingButtons.tsx:82   &lt;a data-flag="whatsapp_button" ...
+src/app/HomeClient.tsx:381                     &lt;section data-flag="inquiry_form" ...
+src/components/layout/Footer.tsx:95            &lt;div data-flag="newsletter_signup" ...
+src/components/VisitorPopup.tsx:108            &lt;div data-flag="visitor_popup" ...
+src/components/cards/LandCard.tsx:185          &lt;span data-flag="show_prices" ...
+src/app/properties/[id]/PropertyDetailClient.tsx:400  &lt;div data-flag="show_prices" ...
+src/app/layout.tsx:234      &lt;script src="/switchboard-flags.js" data-switchboard-env="…" async&gt;
+public/switchboard-flags.js (new, 2 KB, no dependencies)</pre>
+  <div class="callout">Because the switches only add <code>data-flag</code> attributes and one script tag, the same approach works for Next.js, React, Vue or plain HTML sites. If Flagsmith can't be reached, the site keeps its last known state, and every switch starts ON.</div>
+</section>
+
+<section class="page">
+  <h2>3b. Open a pull request instead of sharing a patch</h2>
+  <p class="lead">Nobody has to pass a patch file around: Switchboard opens a pull request on the website's own repository, with a description of every switch. The developer reviews and merges it like any other change.</p>
+  <div class="two">
+    <figure><img src="../screenshots/test/21-pull-request-opened.jpg" alt=""><figcaption><b>A.</b> Repository filled in from the GitHub link, a token pasted, <b>Open pull request</b>: Switchboard created the branch, the commit and the pull request, and links straight to it. The token is used for that one request and never stored.</figcaption></figure>
+    <figure><img src="../screenshots/test/20-pull-request-token-refused.jpg" alt=""><figcaption><b>B.</b> A token GitHub won't accept gets a plain message. A token that can read but not push, an unknown repository and a missing branch each get their own.</figcaption></figure>
+  </div>
+  <h3>What the pull request contains</h3>
+  <p>Title <i>Connect basrealestates.in to Switchboard switches</i>, a table of each switch with its flag and the exact element (<code>src/components/layout/FloatingButtons.tsx:82</code> …), the list of changed files, how the runtime works, and a warning when Flagsmith's address is still <code>localhost</code>. Merging changes nothing visible on its own: new switches start ON.</p>
+  <h3>Checked: the pull request is exactly the patch, and never overwrites newer work</h3>
+<pre>basrealestates.in, pull request vs. patch
+  patch applied to main     -> git tree 04804724b60bbc784ae8a01b17f9ac1dd54a7273
+  pull request branch       -> git tree 04804724b60bbc784ae8a01b17f9ac1dd54a7273   identical
+  9 files: 7 data-flag attributes, 1 script tag, public/switchboard-flags.js
+
+Footer.tsx changed on main after the analysis, then "Open pull request":
+  "src/components/layout/Footer.tsx on main isn't the same as the code Switchboard
+   analyzed. Analyze the site again from the latest code, then open the pull request."
+  no branch created</pre>
+  <div class="callout">How this was tested: against a local stand-in for GitHub's REST API backed by real git repositories (the original basrealestates.in code and a fresh clone of the template), plus GitHub's real API for token checking. No pull request was opened on a real repository during testing, because that needs a token from the repository's owner.</div>
+</section>
+
+<section class="page">
+  <h2>4. Run the website from Switchboard</h2>
+  <div class="two">
+    <figure><img src="../screenshots/test/07-site-all-switches-on.jpg" alt=""><figcaption><b>Step 7.</b> The patched site with every switch ON: Quick Inquiry form and WhatsApp button (bottom right) are visible.</figcaption></figure>
+    <figure><img src="../screenshots/test/08-dashboard-new-website.jpg" alt=""><figcaption><b>Step 8.</b> Switchboard shows the new website's switches with live usage. The Inquiry form's “1 check, 1 person” came from the real site in the test browser.</figcaption></figure>
+  </div>
+  <div class="two">
+    <figure><img src="../screenshots/test/09-confirm-turn-off.jpg" alt=""><figcaption><b>Step 9.</b> Turning off the WhatsApp button in Production asks first, in plain words, with how many people saw it in the last hour.</figcaption></figure>
+    <figure><img src="../screenshots/test/10-switched-off-with-undo.jpg" alt=""><figcaption><b>Step 10.</b> The switch is OFF, the card says who did it, and an Undo button appears.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>4. Run the website from Switchboard (continued)</h2>
+  <div class="two">
+    <figure><img src="../screenshots/test/11-site-whatsapp-off.jpg" alt=""><figcaption><b>Step 11.</b> Within 5 seconds the WhatsApp button is gone from the real site (compare step 7: only the “go to top” arrow remains). No redeploy.</figcaption></figure>
+    <figure><img src="../screenshots/test/12-site-inquiry-off-live.jpg" alt=""><figcaption><b>Step 12.</b> Turning off the Inquiry form removed the whole section from an <i>already open</i> page within 7 seconds, without a reload.</figcaption></figure>
+  </div>
+  <div class="two">
+    <figure><img src="../screenshots/test/13-recent-changes-undo.jpg" alt=""><figcaption><b>Step 13.</b> Recent changes lists every change with who made it, including the Undo. Flagsmith's audit log isn't visible on the free plan; this fills that gap.</figcaption></figure>
+    <figure><img src="../screenshots/test/14-flagsmith-shows-switches.jpg" alt=""><figcaption><b>Step 14.</b> Proof it's real Flagsmith: its own dashboard shows the 5 flags Switchboard created, with tags and descriptions.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2>5. Test report</h2>
+  <p class="lead">All tests ran on 29 November 2026 against a freshly started stack (<code>docker compose down -v</code>, then <code>up</code>) with Flagsmith 2.295.2, the original basrealestates.in source code (ZIP), and a second public website added from its GitHub URL. Pull requests were tested against a local stand-in for GitHub's API. <b>25 of 25 passed.</b></p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:40%">Test</th><th>What happened</th><th style="width:9%">Result</th></tr>
+    <tr><td>1</td><td>One-command start</td><td>Flagsmith, Postgres, task processor, read-only usage login, seed and Switchboard all came up; seed created the admin.</td><td class="pass">Pass</td></tr>
+    <tr><td>2</td><td>Sign in with Flagsmith account</td><td>Correct password signs in; wrong password shows “That email and password didn't work in Flagsmith.”; API without a session returns 401.</td><td class="pass">Pass</td></tr>
+    <tr><td>3</td><td>Add website: upload 17.5 MB ZIP</td><td>Accepted; 79 source files read; node_modules, build and binary files skipped; the analysis records the ZIP's name.</td><td class="pass">Pass</td></tr>
+    <tr><td>4</td><td>Analysis finds the right parts</td><td>11 features found; 5 recommended; each anchored to the correct element (WhatsApp link, home inquiry section, footer newsletter, popup root, price boxes). Admin pages and commented-out code ignored.</td><td class="pass">Pass</td></tr>
+    <tr><td>5</td><td>Live site check</td><td>Fetched basrealestates.in, read its title, confirmed prices are visible on the live page.</td><td class="pass">Pass</td></tr>
+    <tr><td>6</td><td>Create switches in Flagsmith</td><td>Project, 2 environments, 3 tags and 5 flags created with descriptions, all ON.</td><td class="pass">Pass</td></tr>
+    <tr><td>7</td><td>Patch applies to original code</td><td><code>git apply --check</code> and <code>git apply</code> succeeded on a clean copy; 7 data-flag attributes, 1 script tag, runtime file added.</td><td class="pass">Pass</td></tr>
+    <tr><td>8</td><td>Patched site runs</td><td>Site served the runtime; runtime read all 5 flags from Flagsmith.</td><td class="pass">Pass</td></tr>
+    <tr><td>9</td><td>Switch OFF reaches the site</td><td>WhatsApp button hidden within 5 s; Inquiry section hidden on an open page within 7 s, no reload.</td><td class="pass">Pass</td></tr>
+    <tr><td>10</td><td>Production safety</td><td>Confirm dialog with impact; Undo restored the previous state.</td><td class="pass">Pass</td></tr>
+    <tr><td>11</td><td>Change history</td><td>All 6 changes listed with person, time and the Undo marked.</td><td class="pass">Pass</td></tr>
+    <tr><td>12</td><td>Live usage</td><td>Usage from the real site and from simulated visitors appeared within seconds; “Right now” meter followed each change.</td><td class="pass">Pass</td></tr>
+    <tr><td>13</td><td>Add a second website from a GitHub URL (UI)</td><td>cruip/tailwind-landing-page-template (Next.js without <code>src/</code>): 21 files read from GitHub, testimonials found and confirmed on the live site, switch created.</td><td class="pass">Pass</td></tr>
+    <tr><td>14</td><td>Guard: wrong environment</td><td>Toggling a feature through another environment's key is refused.</td><td class="pass">Pass</td></tr>
+    <tr><td>15</td><td>Code quality</td><td>TypeScript and ESLint clean; production Docker build succeeds. The website patch adds no new type or lint problems.</td><td class="pass">Pass</td></tr>
+    <tr><td>16</td><td>ZIP and GitHub URL side by side</td><td>Both options are visible together; choosing a ZIP clears the URL and typing a URL clears the ZIP, so it's always clear which code is analyzed.</td><td class="pass">Pass</td></tr>
+    <tr><td>17</td><td>GitHub link formats</td><td><code>https://github.com/o/r</code>, trailing <code>/</code>, <code>.git</code>, <code>github.com/o/r</code>, <code>git@github.com:o/r.git</code> and <code>…/tree/branch</code> all work; a missing branch and non-GitHub links get specific messages.</td><td class="pass">Pass</td></tr>
+    <tr><td>18</td><td>Private GitHub repo</td><td>The private basrealestates.in repo URL gives a plain message pointing to the ZIP option (no crash).</td><td class="pass">Pass</td></tr>
+    <tr><td>19</td><td>Flagsmith free plan: one project per organisation</td><td>Found during testing: a second website was refused by Flagsmith. Fixed: Switchboard now creates an organisation for the new website and says so. Both websites then appear in Switchboard's project list.</td><td class="pass">Pass</td></tr>
+    <tr><td>20</td><td>GitHub site's patch applies</td><td><code>git apply</code> succeeded on a fresh clone of the GitHub repo (data-flag on the testimonials section, script tag in <code>app/layout.tsx</code>).</td><td class="pass">Pass</td></tr>
+    <tr><td>21</td><td>Open a pull request from the wizard (UI)</td><td>Repository filled in from the GitHub link; with a token, the pull request opened and its link was shown. The branch changes exactly the 3 files of the patch.</td><td class="pass">Pass</td></tr>
+    <tr><td>22</td><td>Pull request equals the patch</td><td>basrealestates.in: the pull request branch and <code>git apply</code> of the patch give the identical git tree (9 files).</td><td class="pass">Pass</td></tr>
+    <tr><td>23</td><td>Never overwrites newer work</td><td>A file changed on the branch after the analysis: refused with a clear message, no branch created.</td><td class="pass">Pass</td></tr>
+    <tr><td>24</td><td>Opening it twice</td><td>The same switches return the same pull request (“was already open”), never a duplicate.</td><td class="pass">Pass</td></tr>
+    <tr><td>25</td><td>Token and repository errors</td><td>Missing token, rejected token (stand-in and real GitHub), read-only token, unknown repository, missing branch and non-GitHub links each get a specific message. The token isn't written to Switchboard's data or logs.</td><td class="pass">Pass</td></tr>
+  </table>
+
+  <h3>Known limits</h3>
+  <table>
+    <tr><td style="width:40%">Listings in the local copy</td><td>The site loads listings from its Supabase database, whose keys weren't available, so the <i>Show prices</i> switch was verified in code (correct elements) but not visually on listing cards.</td><td class="note" style="width:9%">Not shown</td></tr>
+    <tr><td>Templates in other languages</td><td>Pug and similar template languages aren't read yet; HTML, JSX/TSX, Vue, Svelte, Astro, PHP, Liquid, Handlebars and EJS are.</td><td class="note">Limit</td></tr>
+    <tr><td>Hide, not replace</td><td>The generated switches hide a part of the page. Replacing it (e.g. “Call for price” instead of a price) needs the developer helper in <code>examples/nextjs</code>.</td><td class="note">Limit</td></tr>
+    <tr><td>Private GitHub repos by link</td><td>A private repo can't be analyzed from its URL; upload its ZIP instead (Code → Download ZIP). A pull request can still be opened on it with a token.</td><td class="note">Limit</td></tr>
+    <tr><td>Pull request on a real repository</td><td>Tested against a stand-in for GitHub's API; opening one on basrealestates.in's real repository needs a token from its owner. It needs push access; pull requests from forks aren't supported yet.</td><td class="note">Not shown</td></tr>
+    <tr><td>Two-factor accounts</td><td>Flagsmith accounts with two-factor sign-in get a clear message; not supported yet.</td><td class="note">Limit</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
